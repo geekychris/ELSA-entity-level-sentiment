@@ -17,7 +17,7 @@ public record AnalyzerConfig(
 
     public static class Builder {
         private Path modelDirectory = Path.of("models");
-        private double subjectivityThreshold = 0.01;
+        private double subjectivityThreshold = 0.6;
         private double sentimentThreshold = 0.5;
         private int maxTextLength = 10_000;
         private int onnxThreads = 2;
