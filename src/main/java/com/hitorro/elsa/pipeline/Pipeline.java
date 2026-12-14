@@ -21,6 +21,7 @@ public class Pipeline {
 
     private final List<Layer> layers;
     private final AnalyzerConfig config;
+    private boolean hasSubjectivityGate = true;
 
     public Pipeline(ModelRegistry registry, AnalyzerConfig config) {
         this.config = config;
@@ -33,6 +34,7 @@ public class Pipeline {
                     registry.getTfidfVectorizer(),
                     config.subjectivityThreshold()));
         } else {
+            hasSubjectivityGate = false;
             log.info("Subjectivity gate model not available; skipping Layer 1");
         }
 
@@ -80,6 +82,11 @@ public class Pipeline {
         normalized = TextNormalizer.truncate(normalized, config.maxTextLength());
 
         PipelineContext ctx = new PipelineContext(normalized);
+        if (!hasSubjectivityGate) {
+            // No Layer 1: all text is processed, so it is treated as subjective
+            // (the same as the gate does when it fails).
+            ctx.setSubjective(true);
+        }
 
         for (Layer layer : layers) {
             long layerStart = System.nanoTime();
